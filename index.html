@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dear Diary</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@500;700&family=Fraunces:wght@500;700&family=Homemade+Apple&family=Indie+Flower&family=Inter:wght@400;600&family=Kalam:wght@400;700&family=Reenie+Beanie&family=Shadows+Into+Light&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. BASE + THEME COLOURS ===== */
+:root{--bg1:#ffe3ef;--bg2:#ffc2dc;--card:rgba(255,255,255,.82);--text:#4a2036;--muted:#9b6b82;--accent:#ec5b9a;--accent2:#ffd0e4;--line:rgba(236,91,154,.25);--hand:'Homemade Apple',cursive;--fs:19px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));background-attachment:fixed;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:10px 18px;background:var(--accent);color:var(--onaccent,#fff);font-weight:600;transition:transform .2s ease,box-shadow .2s ease,background .5s,opacity .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.16)}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.35;pointer-events:none}
+button.ghost{background:var(--accent2);color:var(--text)}
+input,textarea,select{font:inherit;color:var(--text);transition:border .2s,box-shadow .2s}
+input:not([type=range]):not([type=color]):not([type=checkbox]),select{width:100%;background:rgba(255,255,255,.4);border:1px solid var(--line);border-radius:14px;padding:10px}
+input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--line)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:52px;height:34px;padding:2px;border:1px solid var(--line);border-radius:10px;background:transparent}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.07);animation:pop .5s ease both}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--muted);font-size:14px}
+.chip{padding:6px 12px;border-radius:999px;background:var(--accent2);color:var(--text);font-size:13px;font-weight:600}
+.hidden{display:none!important}
+h2{font-family:Fraunces,serif;margin:.2em 0 .3em}
+h4{margin:16px 0 8px;font-size:15px}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grad{to{background-position:200% 50%}}
+.view{max-width:780px;margin:auto;padding:88px 16px 130px;position:relative;z-index:1;animation:pop .45s ease both}
+
+/* ===== 2. TOP BAR ===== */
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;z-index:20}
+.top.solid{background:var(--bg1);box-shadow:0 6px 14px -8px rgba(0,0,0,.25)}
+.logo{font-family:'Homemade Apple',cursive;font-size:17px;cursor:pointer}
+.burger{width:44px;height:44px;padding:0;display:grid;place-items:center;background:var(--card);backdrop-filter:blur(8px)}
+.burger span{display:block;width:19px;height:2.5px;background:var(--text);border-radius:3px;margin:2.5px 0}
+.menu{position:fixed;top:64px;right:14px;z-index:21;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:8px;min-width:170px;transform:translateY(-8px) scale(.96);opacity:0;pointer-events:none;transition:.25s}
+.menu.open{transform:none;opacity:1;pointer-events:auto}
+.menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border-radius:12px;margin:2px 0}
+.menu button:hover{background:var(--accent2);box-shadow:none}
+
+/* ===== 3. LANDING ===== */
+#landing{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+.hero{font-family:'Homemade Apple',cursive;font-size:clamp(46px,13vw,108px);line-height:1.15;margin:0;background:linear-gradient(90deg,var(--accent),#ffb36b,#c58bff,var(--accent));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:grad 6s linear infinite}
+.sub{font-size:18px;color:var(--muted);margin:14px 0 28px}
+.cta{font-size:19px;padding:15px 40px;animation:beat 2.6s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.05)}}
+
+/* ===== 4. PAPER STYLES (used by the diary page, the preview and PDF) =====
+   --ls = line spacing, --lc = line colour, --pat = the pattern, --pbg = paper colour, --ink = writing colour */
+[data-paper]{--ls:32px;--lc:#b9cbe6;--mg:46px;--pl:14px;--pbg:#fffdf8;--ink:#3a3340;--pat:none;--bs:auto}
+.tile{--ls:11px;--mg:16px;--pl:4px}
+[data-paper=lined]{--pat:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ls) - 1px),var(--lc) calc(var(--ls) - 1px),var(--lc) var(--ls))}
+[data-paper=margin]{--pat:linear-gradient(90deg,transparent var(--mg),#f2a3ad var(--mg),#f2a3ad calc(var(--mg) + 2px),transparent calc(var(--mg) + 2px)),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ls) - 1px),var(--lc) calc(var(--ls) - 1px),var(--lc) var(--ls));--pl:calc(var(--mg) + 12px)}
+[data-paper=grid]{--pat:linear-gradient(to right,var(--lc) 1px,transparent 1px),linear-gradient(to bottom,var(--lc) 1px,transparent 1px);--bs:var(--ls) var(--ls)}
+[data-paper=dotted]{--pat:radial-gradient(circle,#9aa7c0 1.3px,transparent 1.7px);--bs:var(--ls) var(--ls)}
+[data-paper=plain]{--pat:none}
+[data-paper=vintage]{--pbg:#f4e6c8;--lc:#d6bf8f;--ink:#4a3a22;--pat:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ls) - 1px),var(--lc) calc(var(--ls) - 1px),var(--lc) var(--ls))}
+[data-paper=night]{--pbg:#1e1b33;--lc:#3b3760;--ink:#ece8ff;--pat:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ls) - 1px),var(--lc) calc(var(--ls) - 1px),var(--lc) var(--ls))}
+[data-paper=glass]{backdrop-filter:blur(14px);--pbg:var(--card);--lc:var(--line);--ink:var(--text);--pat:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ls) - 1px),var(--lc) calc(var(--ls) - 1px),var(--lc) var(--ls))}
+.tile{width:100%;height:62px;border-radius:8px;border:1px solid var(--line);background-color:var(--pbg);background-image:var(--pat);background-size:var(--bs)}
+
+/* ===== 5. THE BOOK PAGE ===== */
+.book{perspective:1500px}
+.page{height:min(64vh,540px);min-height:380px;display:flex;flex-direction:column;padding:14px 14px 10px;border-radius:6px 18px 18px 6px;background-color:var(--pbg);color:var(--inkov,var(--ink));
+  box-shadow:inset 12px 0 16px -12px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.16);transform-origin:left center;backface-visibility:hidden}
+.page-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--hand);font-size:15px;opacity:.85;padding:0 4px 6px}
+.page-h input{background:transparent!important;border:0!important;border-bottom:1px dashed currentColor!important;border-radius:0!important;padding:2px 0!important;color:inherit;font-family:var(--hand);font-size:15px;width:auto;max-width:62%;box-shadow:none!important}
+.writing{flex:1;width:100%;border:0;outline:0;resize:none;overflow:hidden;color:inherit;font-family:var(--hand);font-size:var(--fs);line-height:var(--ls);
+  white-space:pre-wrap;background-color:transparent;background-image:var(--pat);background-size:var(--bs);background-attachment:local;padding:0 6px 0 var(--pl);margin:0}
+.flipN-out{animation:fNo .28s ease-in forwards}.flipN-in{animation:fNi .3s ease-out}
+.flipP-out{animation:fPo .28s ease-in forwards;transform-origin:right center}.flipP-in{animation:fPi .3s ease-out;transform-origin:right center}
+@keyframes fNo{to{transform:rotateY(-88deg);filter:brightness(.8)}}
+@keyframes fNi{from{transform:rotateY(88deg);filter:brightness(.8)}to{transform:none}}
+@keyframes fPo{to{transform:rotateY(88deg);filter:brightness(.8)}}
+@keyframes fPi{from{transform:rotateY(-88deg);filter:brightness(.8)}to{transform:none}}
+.bnav{display:flex;justify-content:space-between;align-items:center;margin:14px 0;gap:8px}
+.moods{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.moods button{flex:0 0 auto;background:var(--accent2);color:var(--text);padding:8px 13px}
+.moods button.on{background:var(--accent);color:var(--onaccent,#fff);transform:scale(1.06)}
+
+/* ===== 6. LIBRARY ===== */
+.entry{border-left:5px solid var(--accent);cursor:pointer;transition:transform .25s,box-shadow .25s}
+.entry:hover{transform:translateY(-3px)}
+.entry .ph{font-family:var(--hand);font-size:17px;line-height:1.5;margin:8px 0;color:var(--text);opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ===== 7. DOCK (bottom bar) ===== */
+#dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:25;display:flex;gap:4px;padding:6px;background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#dock button{background:transparent;color:var(--text);padding:8px 13px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;border-radius:999px;min-width:58px}
+#dock button:hover{background:var(--accent2);box-shadow:none}
+#dock button.act{background:var(--accent);color:var(--onaccent,#fff)}
+#dock svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== 8. DRAWER / SHEETS / MODALS ===== */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,94vw);z-index:30;background:var(--card);backdrop-filter:blur(20px);border-left:1px solid var(--line);padding:16px 16px 90px;overflow-y:auto;transform:translateX(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#drawer.open{transform:none}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:40px;height:40px;padding:0;border:3px solid transparent}
+.on{outline:2px solid var(--accent);outline-offset:2px}
+.sw button.on{transform:scale(1.1)}
+.grid2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ptile{background:transparent!important;color:var(--text)!important;padding:4px!important;font-size:11px;border-radius:10px!important}
+.opt{background:var(--accent2)!important;color:var(--text)!important;padding:8px 12px!important;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.opt svg{width:20px;height:20px}
+.lbl{display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-size:14px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:35;max-height:78vh;overflow:auto;background:var(--card);backdrop-filter:blur(20px);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:16px 16px 40px;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.sheet.open{transform:none}
+.idea{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:rgba(255,255,255,.25)}
+.idea .ex{font-family:var(--hand);font-size:15px;line-height:1.6;white-space:pre-wrap;margin:8px 0;opacity:.85}
+#modal,#xmodal,.fbm{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:.3s}
+#modal.open,#xmodal.open,.fbm.open{opacity:1;pointer-events:auto}
+#modal .card,#xmodal .card,.fbm .card{width:min(400px,100%);margin:0}
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);z-index:50;background:var(--text);color:var(--bg1);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.sticky{position:sticky;top:68px;z-index:15;background:var(--bg1);padding:6px 0 8px;margin:0 -4px}
+
+/* ===== 9. FLOATING DECORATIONS ===== */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.p{position:absolute;left:0;top:0;will-change:transform,opacity;line-height:1}
+.p i{display:block;font-style:normal;animation:sway var(--sw,5s) ease-in-out infinite alternate}
+.p svg{display:block}
+@keyframes sway{from{transform:translateX(-10px) rotate(-12deg)}to{transform:translateX(10px) rotate(12deg)}}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake .45s}
+@media(prefers-reduced-motion:reduce){#fx{display:none}}
+
+/* ===== 10. PRINT / PDF ===== */
+#printArea{display:none}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:10mm}
+  body>*:not(#printArea){display:none!important}
+  body{background:#fff!important}
+  #printArea{display:block!important}
+  .pr-page{height:auto;min-height:255mm;box-shadow:none;border-radius:0;margin:0;page-break-after:always;break-after:page;transform:none}
+  .pr-b{white-space:pre-wrap;font-family:var(--hand);font-size:var(--fs);line-height:var(--ls);background-image:var(--pat);background-size:var(--bs);padding:0 6px 0 var(--pl);min-height:230mm}
+}
+</style>
+</head>
+<body>
+<div id="bgfade"></div>
+<div id="fx"></div>
+
+<!-- TOP BAR (menu is only for sign up / sign in) -->
+<div class="top" id="topbar">
+  <div class="logo" onclick="go('landing')">Dear Diary</div>
+  <button class="burger" onclick="toggleMenu(event)" aria-label="Account menu"><span></span><span></span><span></span></button>
+</div>
+<div class="menu" id="menu">
+  <button id="mSignup" onclick="openAuth('up')">Sign up</button>
+  <button id="mSignin" onclick="openAuth()">Sign in / Sign up</button>
+  <button onclick="openFb()">Feedback / Report</button>
+  <button onclick="openPrivacy()">Privacy</button>
+  <button id="mDel" class="hidden" onclick="openDelete()">Delete my account</button>
+  <button id="mOut" class="hidden" onclick="signOut()">Sign out</button>
+</div>
+
+<!-- LANDING -->
+<section id="landing" class="view">
+  <div>
+    <h1 class="hero">Dear Diary,</h1>
+    <p class="sub">Your feelings. Your colours. Your little world.</p>
+    <button class="cta" onclick="getStarted()">Get Started</button>
+  </div>
+</section>
+
+<!-- SETUP: choose a look and see it live -->
+<section id="setup" class="view hidden">
+  <h2>Make it yours</h2>
+  <p class="muted">Pick anything. The page below changes live so you can see how your diary will look. You can change it later from the Style button.</p>
+  <button class="ghost" style="padding:6px 14px;margin-bottom:4px" onclick="$('pvWrap').classList.toggle('hidden')">Hide / show preview</button>
+  <div class="sticky" id="pvWrap"><div class="book"><div class="page" data-paper="lined" style="height:112px;min-height:0;padding:8px 12px 6px">
+    <div class="page-h"><span>Sat, 21 Nov 2026</span><span>Page 1</span></div>
+    <div class="writing" style="overflow:hidden">Dear Diary,
+Today felt soft and golden. I wrote a few lines, drank warm tea and decided to be proud of the little things.</div>
+  </div></div></div>
+  <div class="card" id="setupControls"></div>
+  <button class="cta" style="width:100%;animation:none" onclick="finishSetup()">Open my diary</button>
+</section>
+
+<!-- LIBRARY -->
+<section id="library" class="view hidden">
+  <div class="row" style="justify-content:space-between">
+    <h2>My diary <span class="chip" id="streak"></span></h2>
+    <button onclick="newEntry()">+ New page</button>
+  </div>
+  <div class="card muted" id="guestBar" style="margin-top:6px">You are writing as a guest. Entries are saved on this device only. Open the menu (top right) and sign in to keep them safe online.</div>
+  <div id="list"></div>
+</section>
+
+<!-- BOOK (writing + reading) -->
+<section id="book" class="view hidden">
+  <div class="moods" id="moods"></div>
+  <div class="row" id="bookTools" style="margin-bottom:10px">
+    <button class="ghost" onclick="openIdeas()">Writing ideas</button>
+    <select id="visSel" style="flex:1;min-width:170px;width:auto" onchange="cur.vis=this.value;persist()">
+      <option value="private">Private (only me)</option>
+      <option value="unlisted">Anyone with the link</option>
+      <option value="public">Public</option>
+    </select>
+  </div>
+  <div class="book"><div class="page" id="pageEl" data-paper="lined">
+    <div class="page-h"><input id="dateIn" placeholder="Type the date" onchange="cur.date=this.value;persist()"><span id="pgNo"></span></div>
+    <textarea id="pg" class="writing" placeholder="Start writing..." oninput="onType()"></textarea>
+  </div></div>
+  <div class="bnav">
+    <button class="ghost" id="prevB" onclick="turn(-1)">‹ Back</button>
+    <span class="muted" id="wc"></span>
+    <button class="ghost" id="nextB" onclick="turn(1)">Next ›</button>
+  </div>
+  <button style="width:100%" id="saveBtn" onclick="saveClose()">Save and close</button>
+</section>
+
+<!-- DOCK -->
+<nav id="dock" class="hidden">
+  <button id="dLib" onclick="goLibrary()"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Diary</button>
+  <button onclick="newEntry()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Write</button>
+  <button onclick="openDrawer()"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.4-1.2.4-2.3 1.7-2.3H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg>Style</button>
+  <button id="dSnd" onclick="toggleSound()"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Sound</button>
+  <button onclick="openExport()"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>PDF</button>
+</nav>
+
+<aside id="drawer">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Style</h2><button class="ghost" onclick="closeDrawer()">Done</button></div>
+  <div id="drawerControls"></div>
+</aside>
+
+<div class="sheet" id="ideas">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Writing ideas</h2><button class="ghost" onclick="closeIdeas()">Close</button></div>
+  <p class="muted">Not sure what to write? Tap "Use this" to add a starter. The example shows how it can look.</p>
+  <div id="ideaList"></div>
+</div>
+
+<div id="privmodal" class="fbm" onclick="if(event.target===this)closePrivacy()"><div class="card" style="max-height:92vh;overflow:auto">
+  <h2>Privacy</h2>
+  <p class="muted">Last updated: 30 November 2026. This is a plain-language note, not legal advice.</p>
+  <p><b>What I store</b><br>If you sign in: your email (and your name if you use Google), and your diary entries (date, mood, text and who can see it). If you use the diary without signing in, entries stay only in your own browser.</p>
+  <p><b>Who can see your entries</b><br><b>Private:</b> only you. <b>Link only:</b> anyone who has the link. <b>Public:</b> anyone. Please do not put anything in a public or link-only entry that you would not want strangers to read.</p>
+  <p><b>Honest limits</b><br>Entries are not end-to-end encrypted. They are stored on Google Firebase, and the person who runs this diary (me) can technically open the database. I do not read people's entries, but you should know it is possible.</p>
+  <p><b>Other things</b><br>I do not sell your data or show ads. If you send feedback, your name, email and message go through Formspree to me. Your password is handled by Firebase and I never see it.</p>
+  <p><b>Delete your data</b><br>Menu &rarr; Delete my account removes your login and all your entries from the cloud. Copies kept in a browser stay on that device until you clear it.</p>
+  <p><b>Contact</b><br>contact@realpiyush.me</p>
+  <div class="row" style="margin-top:12px"><button type="button" onclick="closePrivacy()">Close</button></div>
+</div></div>
+
+<div id="delmodal" class="fbm" onclick="if(event.target===this)closeDelete()"><div class="card" style="max-height:92vh;overflow:auto">
+  <h2>Delete my account</h2>
+  <p class="muted">This permanently deletes your login and every entry saved in your account. It cannot be undone.</p>
+  <div id="delPwWrap" class="hidden">
+    <label class="muted">Your password</label>
+    <input id="delPw" type="password" autocomplete="current-password" placeholder="Password">
+  </div>
+  <label class="muted" style="display:block;margin-top:8px">Type DELETE to confirm</label>
+  <input id="delConfirm" placeholder="DELETE" autocomplete="off">
+  <p id="delErr" style="color:#c0392b;margin:8px 0 0"></p>
+  <div class="row" style="margin-top:12px"><button type="button" id="delBtn" onclick="confirmDelete()">Delete forever</button><button type="button" class="ghost" onclick="closeDelete()">Cancel</button></div>
+</div></div>
+
+<div id="modal" onclick="if(event.target===this)closeAuth()"><div class="card">
+  <h2 id="aTitle">Sign in</h2>
+  <button style="width:100%" onclick="googleAuth()">Continue with Google</button>
+  <p class="muted" style="text-align:center;margin:12px 0 8px">or use your email</p>
+  <form onsubmit="doAuth();return false" novalidate>
+    <input id="aMail" placeholder="Email" type="email" autocomplete="email" style="margin-bottom:8px">
+    <input id="aPass" placeholder="Password (at least 8 characters)" type="password" autocomplete="current-password">
+    <p id="aErr" class="muted" style="color:#c0392b;min-height:1.3em;margin:8px 0 0"></p>
+    <div class="row" style="margin-top:10px"><button type="submit" id="aGo">Sign in</button><button type="button" class="ghost" onclick="closeAuth()">Cancel</button></div>
+  </form>
+  <div class="row" style="margin-top:12px;justify-content:space-between">
+    <a href="#" id="aSwitch" onclick="switchAuth();return false" style="color:var(--accent);font-weight:600">New here? Create an account</a>
+    <a href="#" id="aForgot" onclick="forgotPw();return false" class="muted">Forgot password?</a>
+  </div>
+</div></div>
+
+<div id="xmodal" onclick="if(event.target===this)closeExport()"><div class="card">
+  <h2>Download as PDF</h2>
+  <p class="muted">Your diary opens in the print screen. Choose "Save as PDF" there. It keeps your paper style and handwriting.</p>
+  <div class="row"><button id="xThis" onclick="exportPDF('this')">This entry</button><button onclick="exportPDF('all')">Whole diary</button><button class="ghost" onclick="closeExport()">Cancel</button></div>
+</div></div>
+
+<div id="fbmodal" class="fbm" onclick="if(event.target===this)closeFb()"><div class="card" style="max-height:92vh;overflow:auto">
+  <h2>Feedback &amp; support</h2>
+  <p class="muted">Found a problem or have an idea? Tell me, it helps me improve the diary.</p>
+  <form id="fbForm" onsubmit="sendFb(event)">
+    <input name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
+    <label class="muted">Your name</label><input name="name" id="fbName" placeholder="Your name" required>
+    <label class="muted" style="display:block;margin-top:8px">Email (so I can reply)</label><input name="email" id="fbMail" type="email" placeholder="you@example.com" required>
+    <label class="muted" style="display:block;margin-top:8px">What is it about?</label>
+    <select id="fbCat" onchange="$('fbOther').classList.toggle('hidden',this.value!=='Others')">
+      <option>Bug / something is broken</option><option>Idea / feature suggestion</option><option>Design and looks</option>
+      <option>Sounds and music</option><option>Speed / performance</option><option>Question or help</option><option>Compliment</option><option>Others</option>
+    </select>
+    <input id="fbOther" class="hidden" placeholder="Please tell what it is about" style="margin-top:8px">
+    <label class="muted" style="display:block;margin-top:8px">Your message</label>
+    <textarea id="fbMsg" rows="5" required placeholder="Write here. If it is a problem, tell what you tapped and what happened." style="width:100%;border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.4);resize:vertical"></textarea>
+    <div class="row" style="margin-top:12px"><button type="submit" id="fbSend">Send</button><button type="button" class="ghost" onclick="closeFb()">Cancel</button></div>
+  </form>
+</div></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ===== A. HELPERS ===== */
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ===== B. THEMES ===== */
+const THEMES={
+ love:{n:'Love',v:['#ffe3ef','#ffc2dc','#4a2036','#9b6b82','#ec5b9a','#ffd0e4']},
+ sky:{n:'Sky',v:['#eaf6ff','#bfe0ff','#1d3a55','#5f84a3','#3a9be8','#cfe8ff']},
+ ocean:{n:'Ocean',v:['#0b1f4d','#1a4aa8','#e6eeff','#9db4e6','#4d8dff','#27427f']},
+ purple:{n:'Purple',v:['#2a1248','#5b2a96','#f3e8ff','#c3a6e8','#b57bff','#4d2a80']},
+ midnight:{n:'Midnight',v:['#0a0a0d','#1d1d26','#ececf1','#9a9aa8','#ffffff','#2c2c36']},
+ sunset:{n:'Sunset',v:['#ffb37a','#ff6f91','#4a1d12','#8d4a3a','#e8501f','#ffd8c2']},
+ sunny:{n:'Sunny',v:['#fff7c2','#ffe075','#4d3b00','#8a7420','#f0a500','#fff0a8']},
+ forest:{n:'Forest',v:['#e4f5e8','#b6e5c4','#17402a','#4f8265','#2f9e5a','#c9efd5']},
+ rainbow:{n:'Rainbow',v:['#ffd1e8','#d0e4ff','#3b2a4d','#7d6a92','#a05cf0','#f0e0ff']},
+ angry:{n:'Angry',v:['#220505','#7a0f0f','#ffe5e0','#e8a398','#ff3b30','#5e1717']},
+ dull:{n:'Dull',v:['#d7d8dc','#b9bbc3','#3d3d44','#6f6f7a','#6e7480','#e6e7ea']}
+};
+const KEYS=['--bg1','--bg2','--text','--muted','--accent','--accent2'];
+const isDark=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)<110};
+function setVars(v){
+  const r=document.documentElement.style,d=isDark(v[0]);
+  KEYS.forEach((k,i)=>r.setProperty(k,v[i]));
+  r.setProperty('--card',d?'rgba(255,255,255,.1)':'rgba(255,255,255,.8)');
+  {const n=parseInt(v[4].slice(1),16),L=(n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11;r.setProperty('--onaccent',L>185?'#111':'#fff')} /* readable text on buttons, even when the button colour is white */
+  r.setProperty('--line',d?'rgba(255,255,255,.2)':'rgba(0,0,0,.12)');
+}
+
+/* ===== C. DECORATION SHAPES (drawn as SVG, no emoji) ===== */
+const S=(inner,vb='0 0 24 24')=>`<svg viewBox="${vb}" width="1em" height="1em">${inner}</svg>`;
+const SH={
+ heart:c=>S(`<path fill="${c}" d="M12 21s-8-5-9.5-10C1.5 7.5 4 4.5 7 4.5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3 0 5.5 3 4.5 6.5C20 16 12 21 12 21z"/>`),
+ star:c=>S(`<polygon fill="${c}" points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6"/>`),
+ spark:c=>S(`<path fill="${c}" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/>`),
+ petal:c=>S(`<path fill="${c}" d="M12 2C19 8 19 16 12 22 5 16 5 8 12 2z"/>`),
+ flower:c=>S(`<g fill="${c}">${[0,72,144,216,288].map(a=>`<ellipse cx="12" cy="6.2" rx="3.3" ry="5" transform="rotate(${a} 12 12)"/>`).join('')}</g><circle cx="12" cy="12" r="2.6" fill="#ffd54a"/>`),
+ leaf:c=>S(`<path fill="${c}" d="M4 20C4 9 11 4 20 4c0 9-5 16-16 16z"/><path d="M5 19L15 9" stroke="rgba(255,255,255,.6)" stroke-width="1" fill="none"/>`),
+ drop:c=>S(`<path fill="${c}" d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13z"/>`),
+ streak:c=>S(`<rect x="11" y="1" width="2" height="22" rx="1" fill="${c}"/>`),
+ bfly:c=>S(`<g fill="${c}"><path d="M12 12C8 3 2 4 3 10c1 4 5 4 9 2z"/><path d="M12 12c4-9 10-8 9-2-1 4-5 4-9 2z"/><path d="M12 12c-5 1-7 8-3 9 3 0 4-4 3-9z"/><path d="M12 12c5 1 7 8 3 9-3 0-4-4-3-9z"/></g><rect x="11.3" y="7" width="1.4" height="11" rx=".7" fill="#4a3a55"/>`),
+ cloud:c=>S(`<path fill="${c}" d="M6.5 19a4.500 4.500 0 0 1-.4-9A6 6 0 0 1 17.600 9.500 4.800 4.800 0 0 1 17.500 19z"/>`),
+ flame:c=>S(`<path fill="${c}" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-7 1 1 1.500 2 2 2 1-2 1-4 1-7z"/><path fill="rgba(255,230,120,.9)" d="M12 22a3 3 0 0 1-3-3c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 0 1-3 3z"/>`),
+ moon:c=>S(`<path fill="${c}" d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>`),
+ snow:c=>S(`<g stroke="${c}" stroke-width="1.8" stroke-linecap="round">${[0,60,120].map(a=>`<line x1="12" y1="2" x2="12" y2="22" transform="rotate(${a} 12 12)"/>`).join('')}</g>`),
+ glow:c=>S(`<circle cx="12" cy="12" r="11" fill="${c}" opacity=".25"/><circle cx="12" cy="12" r="6" fill="${c}" opacity=".6"/><circle cx="12" cy="12" r="3" fill="#fff"/>`),
+ bubble:c=>S(`<circle cx="12" cy="12" r="10.500" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-opacity=".8" stroke-width="1.200"/><ellipse cx="8.500" cy="8.500" rx="3" ry="1.800" fill="#fff" opacity=".8" transform="rotate(-35 8.500 8.500)"/>`),
+ conf:c=>S(`<rect x="7" y="3" width="10" height="18" rx="2" fill="${c}"/>`),
+ panda:()=>S(`<circle cx="5.500" cy="5.500" r="3.200" fill="#2b2b33"/><circle cx="18.500" cy="5.500" r="3.200" fill="#2b2b33"/><circle cx="12" cy="13" r="9" fill="#fff" stroke="#d9d9e2"/><ellipse cx="8.400" cy="12" rx="2.300" ry="3" fill="#2b2b33" transform="rotate(20 8.400 12)"/><ellipse cx="15.600" cy="12" rx="2.300" ry="3" fill="#2b2b33" transform="rotate(-20 15.600 12)"/><circle cx="8.600" cy="12" r=".9" fill="#fff"/><circle cx="15.400" cy="12" r=".9" fill="#fff"/><ellipse cx="12" cy="15.800" rx="1.300" ry=".9" fill="#2b2b33"/><path d="M10.600 17.600q1.400 1.200 2.800 0" stroke="#2b2b33" fill="none" stroke-linecap="round"/>`),
+ bear:()=>S(`<circle cx="5.500" cy="5.500" r="3.200" fill="#b9805a"/><circle cx="18.500" cy="5.500" r="3.200" fill="#b9805a"/><circle cx="12" cy="13" r="9" fill="#c98f66"/><ellipse cx="12" cy="16" rx="4" ry="3" fill="#f1d3b5"/><circle cx="8.600" cy="11.500" r="1.100" fill="#3a2a22"/><circle cx="15.400" cy="11.500" r="1.100" fill="#3a2a22"/><ellipse cx="12" cy="14.800" rx="1.400" ry="1" fill="#3a2a22"/><path d="M10.700 17q1.300 1.100 2.600 0" stroke="#3a2a22" fill="none" stroke-linecap="round"/>`)
+};
+/* dirs: u=up d=down l=left r=right and diagonals (ur, ul, dr, dl) | tw = twinkle in place
+   o = opacity (kept low), s = seconds to cross, z = size range, r = ms between new ones */
+const DS={
+ hearts:{n:'Hearts',dirs:['u','ur','ul','dr'],s:[16,24],z:[16,34],r:2400,o:.42,f:()=>SH.heart(pick(['#ff5c9a','#ff8fb8','#ffb3cf','#e8336d']))},
+ stars:{n:'Stars',dirs:['tw'],s:[4,7],z:[10,26],r:1300,o:.5,f:()=>pick([SH.star,SH.spark])(pick(['#fff3a0','#ffe066','#ffffff','#ffd1f0']))},
+ petals:{n:'Petals',dirs:['dr','dl','d','r'],s:[14,22],z:[14,26],r:2200,o:.5,f:()=>SH.petal(pick(['#ffb7d0','#ffd6e5','#f9a8c9','#ffffff']))},
+ flowers:{n:'Flowers',dirs:['dr','dl','d','u'],s:[16,24],z:[22,38],r:2600,o:.5,f:()=>SH.flower(pick(['#ff9ec7','#ffffff','#ffc16b','#c9a3ff']))},
+ leaves:{n:'Leaves',dirs:['dr','dl','d'],s:[14,22],z:[16,30],r:2200,o:.5,f:()=>SH.leaf(pick(['#6cc08b','#9ad9a8','#4fa56f','#c8e6a0']))},
+ butterflies:{n:'Butterflies',dirs:['r','l','ur','ul'],s:[16,26],z:[22,36],r:3600,o:.5,f:()=>SH.bfly(pick(['#ff9ec7','#9ec9ff','#ffc16b','#c9a3ff']))},
+ cute:{n:'Panda & bear',dirs:['r','l','ur','ul','u'],s:[18,28],z:[28,46],r:3400,o:.5,f:()=>pick([SH.panda,SH.bear,()=>SH.flower('#ff9ec7')])()},
+ bubbles:{n:'Bubbles',dirs:['u','ur','ul'],s:[12,20],z:[10,46],r:1500,o:.5,f:()=>SH.bubble(pick(['#9ad8ff','#ffffff','#c9b5ff']))},
+ snow:{n:'Snow',dirs:['d','dr','dl'],s:[12,20],z:[8,20],r:900,o:.5,f:()=>SH.snow('#ffffff')},
+ fireflies:{n:'Fireflies',dirs:['tw'],s:[4,8],z:[10,20],r:1600,o:.5,f:()=>SH.glow('#fff1a0')},
+ confetti:{n:'Confetti',dirs:['d','dr','dl'],s:[9,15],z:[10,18],r:900,o:.5,f:()=>SH.conf(pick(['#ff5c9a','#ffd23f','#3ec8ff','#7be07b','#b57bff','#ff9a3c']))},
+ rain:{n:'Rain',dirs:['dr','d'],s:[2.2,3.4],z:[16,28],r:420,o:.4,f:()=>SH.streak('#bfe0ff')},
+ clouds:{n:'Clouds',dirs:['r','l'],s:[28,44],z:[60,110],r:5200,o:.4,f:()=>SH.cloud(pick(['#ffffff','#e9eefc']))},
+ flames:{n:'Flames',dirs:['u','ur','ul'],s:[7,12],z:[18,34],r:1400,o:.5,f:()=>SH.flame(pick(['#ff5a1f','#ff8a1f','#ff3b30']))},
+ night:{n:'Moon & stars',dirs:['tw','r'],s:[6,12],z:[12,30],r:2200,o:.5,f:()=>pick([()=>SH.moon('#fff3b0'),()=>SH.star('#fff'),()=>SH.spark('#cfe3ff')])()}
+};
+const MOODS={
+ love:{n:'Love',e:'😍',t:'love',st:'hearts'},happy:{n:'Happy',e:'😄',t:'sunny',st:'flowers'},cute:{n:'Cute',e:'🐼',t:'love',st:'cute'},
+ angry:{n:'Angry',e:'😡',t:'angry',st:'flames',shake:1},excited:{n:'Excited',e:'🤩',t:'rainbow',st:'confetti'},sad:{n:'Sad',e:'😢',t:'ocean',st:'rain'},
+ calm:{n:'Calm',e:'😌',t:'forest',st:'leaves'},dreamy:{n:'Dreamy',e:'🥰',t:'purple',st:'night'},dull:{n:'Dull',e:'😶',t:'dull',st:'clouds'}
+};
+const AMB={love:'hearts',sky:'clouds',ocean:'bubbles',purple:'fireflies',midnight:'stars',sunset:'butterflies',sunny:'flowers',forest:'leaves',rainbow:'confetti',angry:'flames',dull:null};
+
+/* ===== D. PREFERENCES ===== */
+const PAPERS={lined:'Lined',margin:'Margin',plain:'Plain',grid:'Grid',dotted:'Dotted',vintage:'Vintage',night:'Night',glass:'Glass'};
+const FONTS=['Homemade Apple','Reenie Beanie','Indie Flower','Kalam','Shadows Into Light','Caveat','Dancing Script','Special Elite','Fraunces','Inter'];
+const AMBS={off:'Off',box:'Music box',rain:'Soft rain',pad:'Warm pad'};
+let prefs=Object.assign({theme:'love',mood:null,paper:'lined',font:'Homemade Apple',fcolor:'',fsize:19,deco:'auto',dens:1,custom:null,opener:'Dear Diary,',ambient:'off',lastAmb:'box',vol:.5,sfx:true,setupDone:false},load('prefs',{}));
+const savePrefs=()=>save('prefs',prefs);
+
+function applyLook(){
+  let key=prefs.theme,v,st=null;
+  if(prefs.mood&&MOODS[prefs.mood]){key=MOODS[prefs.mood].t;st=MOODS[prefs.mood].st}
+  v=(prefs.theme==='custom'&&prefs.custom&&!prefs.mood)?prefs.custom:THEMES[key==='custom'?'love':key].v;
+  setVars(v);
+  if(!st)st=AMB[key]||null;
+  if(prefs.deco==='none')st=null;else if(prefs.deco!=='auto')st=prefs.deco;
+  startFx(st);
+  const r=document.documentElement.style;
+  r.setProperty('--hand',`'${prefs.font}',cursive`);r.setProperty('--fs',prefs.fsize+'px');
+  prefs.fcolor?r.setProperty('--inkov',prefs.fcolor):r.removeProperty('--inkov');
+  const paper=prefs.paper;
+  document.querySelectorAll('.page').forEach(p=>p.dataset.paper=paper);
+  document.querySelectorAll('[data-pref]').forEach(b=>b.classList.toggle('on',String(prefs[b.dataset.pref])===b.dataset.val&&!(b.dataset.pref==='theme'&&prefs.mood)));
+  document.querySelectorAll('[data-bind]').forEach(i=>{if(document.activeElement===i)return;const x=prefs[i.dataset.bind];if(i.type==='checkbox')i.checked=!!x;else if(i.dataset.bind==='fcolor')i.value=x||'#3a3340';else i.value=x});
+  document.querySelectorAll('#moods button').forEach(b=>b.classList.toggle('on',b.dataset.k===prefs.mood));
+  $('dSnd').classList.toggle('act',prefs.ambient!=='off');
+  fitCurrent();
+}
+function choose(k,v){
+  if(k==='theme'){prefs.theme=v;prefs.mood=null}else prefs[k]=v;
+  savePrefs();applyLook();
+}
+
+/* ===== E. DECORATION ENGINE (any direction, slow, soft) ===== */
+let fxTimer=null,fxCount=0,CUR=null;
+function pathFor(dir,W,H){
+  const m=70;let x0,y0,x1,y1;
+  switch(dir){
+   case'u':x0=rnd(0,W);y0=H+m;x1=x0+rnd(-120,120);y1=-m;break;
+   case'd':x0=rnd(0,W);y0=-m;x1=x0+rnd(-120,120);y1=H+m;break;
+   case'l':x0=W+m;y0=rnd(0,H);x1=-m;y1=y0+rnd(-140,140);break;
+   case'r':x0=-m;y0=rnd(0,H);x1=W+m;y1=y0+rnd(-140,140);break;
+   case'dr':x0=rnd(-m,W*.6);y0=-m;x1=x0+W*.5;y1=H+m;break;
+   case'dl':x0=rnd(W*.4,W+m);y0=-m;x1=x0-W*.5;y1=H+m;break;
+   case'ur':x0=rnd(-m,W*.6);y0=H+m;x1=x0+W*.5;y1=-m;break;
+   default:x0=rnd(W*.4,W+m);y0=H+m;x1=x0-W*.5;y1=-m;
+  }
+  return [x0,y0,x1,y1];
+}
+function makeP(st){
+  const el=document.createElement('span');el.className='p';
+  el.style.fontSize=rnd(st.z[0],st.z[1])+'px';
+  el.innerHTML=`<i style="--sw:${rnd(3,6)}s">${st.f()}</i>`;
+  return el;
+}
+function startFx(key){
+  clearInterval(fxTimer);$('fx').innerHTML='';fxCount=0;CUR=key&&DS[key]?DS[key]:null;
+  if(!CUR)return;
+  const st=CUR,W=()=>innerWidth,H=()=>innerHeight;
+  const max=[5,8,12][prefs.dens-1]*(innerWidth<600?.75:1),gap=st.r*[1,.65,.45][prefs.dens-1];
+  fxTimer=setInterval(()=>{
+    if(fxCount>=max||document.hidden)return;
+    const el=makeP(st),dir=pick(st.dirs),o=st.o*rnd(.7,1),dur=rnd(st.s[0],st.s[1])*1000;
+    $('fx').appendChild(el);fxCount++;
+    let kf;
+    if(dir==='tw'){
+      const x=rnd(0,W()-30),y=rnd(0,H()-30);
+      kf=[{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:0},{transform:`translate(${x}px,${y}px) scale(1.1)`,opacity:o,offset:.5},{transform:`translate(${x+rnd(-20,20)}px,${y+rnd(-20,20)}px) scale(.4)`,opacity:0}];
+    }else{
+      const [x0,y0,x1,y1]=pathFor(dir,W(),H()),rot=rnd(-120,120);
+      kf=[{transform:`translate(${x0}px,${y0}px) rotate(0deg)`,opacity:0},{opacity:o,offset:.12},{opacity:o,offset:.88},{transform:`translate(${x1}px,${y1}px) rotate(${rot}deg)`,opacity:0}];
+    }
+    el.animate(kf,{duration:dur,easing:'linear'}).onfinish=()=>{el.remove();fxCount--};
+  },gap);
+}
+document.addEventListener('pointerdown',e=>{
+  if(!CUR||e.target.closest('button,input,textarea,select,.page,#drawer,.sheet,.menu,.fbm,#modal,#xmodal,#dock'))return;
+  for(let i=0;i<5;i++){
+    const el=makeP(CUR);el.style.position='fixed';$('fx').appendChild(el);
+    const a=rnd(0,6.28),d=rnd(40,110);
+    el.animate([{transform:`translate(${e.clientX}px,${e.clientY}px) scale(.3)`,opacity:.5},{transform:`translate(${e.clientX+Math.cos(a)*d}px,${e.clientY+Math.sin(a)*d}px) scale(1)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>el.remove();
+  }
+});
+
+/* ===== F. STYLE CONTROLS (used on the setup screen AND in the Style drawer) ===== */
+function buildControls(root){
+  root.innerHTML='';
+  const sec=(t,node)=>{const d=document.createElement('div');d.innerHTML=`<h4>${t}</h4>`;d.appendChild(node);root.appendChild(d)};
+  const opt=(box,pref,val,html,cls)=>{const b=document.createElement('button');b.className=cls;b.dataset.pref=pref;b.dataset.val=val;b.innerHTML=html;b.onclick=()=>choose(pref,val);box.appendChild(b);return b};
+  const bind=(i,key)=>{i.dataset.bind=key;i.oninput=i.onchange=()=>{prefs[key]=i.type==='checkbox'?i.checked:i.type==='range'?+i.value:i.value;savePrefs();if(key==='ambient'){if(i.value!=='off')prefs.lastAmb=i.value;savePrefs();setAmbient()}if(key==='vol')setVol();applyLook()};return i};
+  const mk=(tag,html,cls)=>{const e=document.createElement(tag);if(html)e.innerHTML=html;if(cls)e.className=cls;return e};
+
+  let b=mk('div','','sw');Object.entries(THEMES).forEach(([k,t])=>{const x=opt(b,'theme',k,'','');x.title=t.n;x.style.background=`linear-gradient(135deg,${t.v[0]},${t.v[1]})`;x.style.color='';x.className=''});
+  b.querySelectorAll('button').forEach(x=>{x.style.width='40px';x.style.height='40px';x.style.padding='0';x.style.border='3px solid transparent'});
+  sec('Colour theme',b);
+
+  const cu=mk('div','','');
+  const defs=prefs.custom||THEMES.love.v;
+  const inputs=[['Background 1',defs[0]],['Background 2',defs[1]],['Button colour',defs[4]],['Text colour',defs[2]]].map(([l,v])=>{const lab=mk('label',`<span>${l}</span>`,'lbl');const i=mk('input');i.type='color';i.value=v;lab.appendChild(i);cu.appendChild(lab);return i});
+  const ub=mk('button','Use my own theme');ub.style.width='100%';ub.onclick=()=>{const [a,c,d,e]=inputs.map(i=>i.value);prefs.custom=[a,c,e,e,d,c];prefs.theme='custom';prefs.mood=null;savePrefs();applyLook()};cu.appendChild(ub);
+  sec('Make your own colours',cu);
+
+  b=mk('div','','grid2');Object.entries(PAPERS).forEach(([k,n])=>{const x=opt(b,'paper',k,`<div class="tile" data-paper="${k}"></div><span>${n}</span>`,'ptile');});
+  sec('Diary page',b);
+
+  b=mk('div','','row');FONTS.forEach(f=>{const x=opt(b,'font',f,f,'opt');x.style.fontFamily=`'${f}'`;x.style.fontSize='16px'});
+  sec('Handwriting',b);
+
+  b=mk('div','','');
+  let l=mk('label','<span>Ink colour</span>','lbl');const ci=mk('input');ci.type='color';bind(ci,'fcolor');l.appendChild(ci);b.appendChild(l);
+  const rb=mk('button','Use the paper\'s own colour','ghost');rb.style.width='100%';rb.onclick=()=>{prefs.fcolor='';savePrefs();applyLook()};b.appendChild(rb);
+  l=mk('label','<span>Text size</span>','lbl');b.appendChild(l);const si=mk('input');si.type='range';si.min=15;si.max=24;bind(si,'fsize');b.appendChild(si);
+  sec('Writing',b);
+
+  b=mk('div','','row');
+  opt(b,'deco','auto','Auto (follows mood)','opt');
+  Object.entries(DS).forEach(([k,s])=>opt(b,'deco',k,`${s.f()}<span>${s.n}</span>`,'opt'));
+  opt(b,'deco','none','None','opt');
+  b.querySelectorAll('.opt svg').forEach(s=>{s.style.width='20px';s.style.height='20px'});
+  sec('Floating decorations',b);
+  b=mk('div','','');l=mk('label','<span>Amount</span><span class="muted">few · more · lots</span>','lbl');b.appendChild(l);const di=mk('input');di.type='range';di.min=1;di.max=3;bind(di,'dens');b.appendChild(di);
+  root.appendChild(b);
+
+  b=mk('div','','');
+  const sel=mk('select',Object.entries(AMBS).map(([k,n])=>`<option value="${k}">${n}</option>`).join(''));bind(sel,'ambient');b.appendChild(sel);
+  l=mk('label','<span>Volume</span>','lbl');b.appendChild(l);const vi=mk('input');vi.type='range';vi.min=0;vi.max=1;vi.step=.05;bind(vi,'vol');b.appendChild(vi);
+  l=mk('label','<span>Page-turn and save sounds</span>','lbl');const cb=mk('input');cb.type='checkbox';bind(cb,'sfx');l.appendChild(cb);b.appendChild(l);
+  b.appendChild(mk('p','All sounds are made inside the app, so there is no copyright problem.','muted'));
+  sec('Sounds',b);
+
+  b=mk('div','','');const oi=mk('input');oi.placeholder='e.g. Dear Diary,  (leave empty for nothing)';bind(oi,'opener');b.appendChild(oi);
+  b.appendChild(mk('p','Every new page starts with this. You can edit or delete it on the page.','muted'));
+  sec('Start every page with',b);
+}
+
+/* ===== G. SOUNDS (generated, no files, no copyright) ===== */
+let AC=null,master=null,ambStop=null;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=prefs.vol;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+function noiseBuf(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function tone(f,t0,dur,vol,type,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest||master);o.start(t0);o.stop(t0+dur+.05)}
+function flipSound(){if(!prefs.sfx)return;try{ac();const t=AC.currentTime,s=AC.createBufferSource();s.buffer=noiseBuf(.35);const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(600,t+.3);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.32);s.connect(f);f.connect(g);g.connect(master);s.start(t)}catch(e){}}
+function chime(){if(!prefs.sfx)return;try{ac();const t=AC.currentTime;[659.25,880,1318.5].forEach((f,i)=>tone(f,t+i*.14,1.5,.12))}catch(e){}}
+function setVol(){if(master)master.gain.value=prefs.vol}
+function setAmbient(){
+  try{
+    if(ambStop){ambStop();ambStop=null}
+    if(prefs.ambient==='off')return;
+    ac();setVol();
+    ambStop=prefs.ambient==='box'?ambBox():prefs.ambient==='rain'?ambRain():ambPad();
+  }catch(e){}
+}
+function ambBox(){
+  const delay=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain(),bus=AC.createGain();
+  delay.delayTime.value=.4;fb.gain.value=.4;wet.gain.value=.5;
+  bus.connect(master);bus.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(master);
+  const sc=[523.25,587.33,659.25,783.99,880,1046.5,783.99,659.25];
+  const tm=setInterval(()=>{if(Math.random()<.7)tone(pick(sc),AC.currentTime,2.4,.07,'triangle',bus)},1100);
+  return()=>{clearInterval(tm);setTimeout(()=>{bus.disconnect();wet.disconnect()},3000)};
+}
+function ambRain(){
+  const s=AC.createBufferSource();s.buffer=noiseBuf(3);s.loop=true;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1300;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=250;
+  const g=AC.createGain();g.gain.value=.22;s.connect(lp);lp.connect(hp);hp.connect(g);g.connect(master);s.start();
+  return()=>{try{s.stop()}catch(e){}g.disconnect()};
+}
+function ambPad(){
+  const g=AC.createGain();g.gain.value=.06;g.connect(master);
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.12;lg.gain.value=.025;lfo.connect(lg);lg.connect(g.gain);lfo.start();
+  const os=[130.81,164.81,196,246.94,329.63].map(f=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f;o.detune.value=rnd(-6,6);o.connect(g);o.start();return o});
+  return()=>{os.forEach(o=>{try{o.stop()}catch(e){}});try{lfo.stop()}catch(e){}g.disconnect()};
+}
+function toggleSound(){
+  if(prefs.ambient!=='off'){prefs.lastAmb=prefs.ambient;prefs.ambient='off';toast('Music off')}else{prefs.ambient=prefs.lastAmb||'box';toast('Music: '+AMBS[prefs.ambient])}
+  savePrefs();setAmbient();applyLook();
+}
+document.addEventListener('pointerdown',()=>{if(prefs.ambient!=='off'&&!ambStop)setAmbient()},{once:true});
+
+/* ===== H. NAVIGATION ===== */
+let view='landing';
+function go(v){
+  if(view==='book'&&v!=='book'){persist();cur=null;if(sharedMode){sharedMode=false;setShared(false)}}
+  view=v;['landing','setup','library','book'].forEach(x=>$(x).classList.toggle('hidden',x!==v));
+  $('dock').classList.toggle('hidden',v==='landing');$('topbar').classList.toggle('solid',v!=='landing');
+  $('dLib').classList.toggle('act',v==='library');
+  window.scrollTo(0,0);closeDrawer();closeIdeas();
+  if(v==='library')renderLibrary();
+}
+function getStarted(){prefs.setupDone?go('library'):go('setup')}
+function finishSetup(){prefs.setupDone=true;savePrefs();newEntry()}
+function goLibrary(){go('library')}
+function toggleMenu(e){e.stopPropagation();$('menu').classList.toggle('open')}
+document.addEventListener('click',()=>$('menu').classList.remove('open'));
+function openDrawer(){$('drawer').classList.add('open')}
+function closeDrawer(){$('drawer').classList.remove('open')}
+
+/* ===== I. GOOGLE LOGIN (Firebase) ===== */
+let user=null,sharedMode=false;
+function refreshUser(){
+  $('guestBar').classList.toggle('hidden',!!user);
+  $('mSignup').classList.add('hidden');
+  $('mSignin').classList.toggle('hidden',!!user);
+  $('mOut').classList.toggle('hidden',!user);
+  $('mDel').classList.toggle('hidden',!user);
+  $('mOut').textContent=user?('Sign out ('+(user.name||user.mail||'you')+')'):'Sign out';
+}
+let authMode='in';
+function openAuth(m){
+  if(!window.FB){toast('Still loading. Try again in a moment.');return}
+  authMode=m==='up'?'up':'in';renderAuth();$('aErr').textContent='';$('modal').classList.add('open');
+}
+function closeAuth(){$('modal').classList.remove('open')}
+function authInfo(t,isErr){const e=$('aErr');e.textContent=t;e.style.color=isErr?'#c0392b':'var(--text)'}
+function renderAuth(){
+  const up=authMode==='up';
+  $('aTitle').textContent=up?'Create your account':'Sign in';
+  $('aGo').textContent=up?'Create account':'Sign in';
+  $('aSwitch').textContent=up?'Already have an account? Sign in':'New here? Create an account';
+  $('aForgot').classList.toggle('hidden',up);
+  $('aPass').autocomplete=up?'new-password':'current-password';
+}
+function switchAuth(){authMode=authMode==='up'?'in':'up';$('aErr').textContent='';renderAuth()}
+const AUTH_MSG={
+  'auth/invalid-credential':'Wrong email or password.',
+  'auth/wrong-password':'Wrong email or password.',
+  'auth/user-not-found':'Wrong email or password.',
+  'auth/invalid-email':'Please enter a valid email.',
+  'auth/email-already-in-use':'This email already has an account. Try signing in.',
+  'auth/weak-password':'Please use a stronger password (at least 8 characters).',
+  'auth/too-many-requests':'Too many tries. Please wait a few minutes.',
+  'auth/network-request-failed':'No internet connection.',
+  'auth/operation-not-allowed':'Email sign-in is not turned on yet.',
+  'app/email-not-verified':'Please verify your email first. We sent you a new link. Check your inbox and spam.'
+};
+const authMsg=e=>AUTH_MSG[e.code]||('Something went wrong: '+(e.code||e.message));
+function googleAuth(){
+  FB.signIn().then(closeAuth).catch(e=>{if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')$('aErr').textContent=authMsg(e)});
+}
+async function doAuth(){
+  const mail=$('aMail').value.trim(),pw=$('aPass').value;
+  if(!mail||!pw){$('aErr').textContent='Please enter your email and password.';return}
+  if(authMode==='up'&&pw.length<8){$('aErr').textContent='Please use at least 8 characters for the password.';return}
+  $('aGo').disabled=true;$('aErr').textContent='';
+  try{
+    await (authMode==='up'?FB.signUpEmail(mail,pw):FB.signInEmail(mail,pw));
+    $('aPass').value='';
+    if(authMode==='up'){
+      /* not signed in yet: they must verify the email first */
+      authMode='in';renderAuth();
+      authInfo('Account created. We sent a link to '+mail+'. Open it to verify your email, then sign in here.',false);
+    }else closeAuth();
+  }catch(e){authInfo(authMsg(e),true)}
+  $('aGo').disabled=false;
+}
+async function forgotPw(){
+  const mail=$('aMail').value.trim();
+  if(!mail){$('aErr').textContent='Type your email above first, then tap Forgot password.';return}
+  try{await FB.resetPassword(mail);$('aErr').textContent='';toast('Password reset link sent. Check your inbox and spam.')}
+  catch(e){$('aErr').textContent=authMsg(e)}
+}
+function signOut(){if(window.FB)FB.signOut().then(()=>toast('Signed out'))}
+/* after login: move guest entries to the account, then load this user's entries */
+async function syncFromCloud(){
+  try{
+    const loc=load('entries',[]).filter(e=>!e.sample);
+    if(loc.length){await Promise.all(loc.map(e=>FB.saveEntry(user.uid,e)));save('entries',load('entries',[]).filter(e=>e.sample));toast(loc.length+' guest entries moved to your account')}
+    entries=await FB.loadMine(user.uid);
+  }catch(err){toast('Could not load your diary: '+(err.code||err.message));entries=[]}
+}
+window.onAuth=async u=>{
+  user=u?{uid:u.uid,name:u.displayName,mail:u.email}:null;refreshUser();
+  if(user){
+    await syncFromCloud();
+    if(view==='landing'||view==='setup')getStarted();else if(view==='library')renderLibrary();
+  }else{
+    entries=load('entries',[]);
+    if(view==='book'&&!sharedMode)go('library');else if(view==='library')renderLibrary();
+  }
+};
+
+/* ===== J. ENTRIES (each entry has many pages) ===== */
+const todayStr=()=>new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+let entries=load('entries',[]).filter(e=>!e.sample); /* old built-in samples are removed */
+save('entries',entries);
+const VIS={public:'Public',unlisted:'Link only',private:'Private'};
+function renderLibrary(){
+  const list=entries.slice().sort((a,b)=>b.created-a.created);
+  $('list').innerHTML=list.map(e=>`<div class="card entry" onclick="openEntry('${e.id}')">
+    <div class="row"><b style="font-family:Fraunces,serif">${esc(e.date||'Undated')}</b>${e.sample?'<span class="chip">Sample</span>':''}</div>
+    <div class="ph">${esc(e.pages[0]||'')}</div>
+    <div class="row"><span class="chip">${e.pages.length} page${e.pages.length>1?'s':''}</span>${e.mood?`<span class="chip">${esc(e.mood)}</span>`:''}<span class="chip">${VIS[e.vis]}</span>
+    <button class="ghost" style="padding:6px 12px" onclick="event.stopPropagation();share('${e.id}')">Share</button>
+    <button class="ghost" style="padding:6px 12px" onclick="event.stopPropagation();del('${e.id}')">Delete</button></div></div>`).join('')||'<p class="muted">Nothing here yet. Tap "New page".</p>';
+  const days=new Set(entries.filter(e=>!e.sample).map(e=>new Date(e.created).toDateString()));let n=0,d=new Date();
+  if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);
+  while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}
+  $('streak').textContent=n?`${n} day streak`:'';$('streak').classList.toggle('hidden',!n);
+}
+function del(id){
+  if(!confirm('Delete this entry?'))return;
+  entries=entries.filter(e=>String(e.id)!==String(id));
+  if(user)FB.deleteEntry(id).catch(e=>toast('Could not delete: '+(e.code||e.message)));else save('entries',entries);
+  renderLibrary();
+}
+function share(id){
+  const e=entries.find(x=>String(x.id)===String(id));
+  if(!user){toast('Sign in with Google to get a share link');return}
+  if(e.vis==='private'){toast('This entry is private. Change it to Link or Public first.');return}
+  const url=location.origin+location.pathname+'?e='+id;
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link:',url));
+}
+
+/* ===== K. THE BOOK ===== */
+let cur=null,idx=0,saveT=null,busy=false;
+/* long random id, so a shared link cannot be guessed (old entries keep their old ids) */
+function newId(){const a=new Uint8Array(16);crypto.getRandomValues(a);return 'e'+Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')}
+function newEntry(){
+  const op=(prefs.opener||'').trim();
+  cur={id:newId(),date:todayStr(),mood:prefs.mood?MOODS[prefs.mood].e+' '+MOODS[prefs.mood].n:'',vis:'private',created:Date.now(),pages:[op?op+'\n':''],draft:true};
+  idx=0;go('book');renderBook();setTimeout(()=>{const t=$('pg');t.focus();t.setSelectionRange(t.value.length,t.value.length)},60);
+}
+function openEntry(id){cur=entries.find(e=>String(e.id)===String(id));idx=0;go('book');renderBook()}
+function renderBook(){
+  $('pg').value=cur.pages[idx]||'';$('dateIn').value=cur.date||'';$('visSel').value=cur.vis;
+  $('pgNo').textContent=`Page ${idx+1} of ${cur.pages.length}`;
+  $('prevB').disabled=idx===0;$('nextB').textContent=idx===cur.pages.length-1?'New page +':'Next ›';
+  const n=$('pg').value.trim().split(/\s+/).filter(Boolean).length;$('wc').textContent=n+(n===1?' word':' words');
+  setShared(sharedMode);
+  if(sharedMode&&idx===cur.pages.length-1){$('nextB').textContent='End';$('nextB').disabled=true}
+  applyLookPage();fit(false);
+}
+function setShared(on){
+  $('moods').classList.toggle('hidden',on);$('bookTools').classList.toggle('hidden',on);
+  $('pg').readOnly=on;$('dateIn').readOnly=on;$('saveBtn').textContent=on?'Close':'Save and close';
+}
+function applyLookPage(){$('pageEl').dataset.paper=prefs.paper}
+function fitCurrent(){if(cur&&view==='book')fit(false)}
+/* when a page is full: move the extra words to the next page */
+function fit(flipToo){
+  const ta=$('pg');if(!cur||!ta)return false;
+  let carry='',g=0;
+  while(ta.scrollHeight>ta.clientHeight+1&&g++<500){
+    const v=ta.value;let m=v.match(/\s+$/);
+    if(!m){m=v.match(/\S+$/);if(!m||m[0]===v)break}
+    carry=m[0]+carry;ta.value=v.slice(0,m.index);
+  }
+  if(!carry)return false;
+  cur.pages[idx]=ta.value;
+  const c=carry.replace(/^\s+/,'');
+  const last=idx===cur.pages.length-1;
+  if(last)cur.pages.push(c);else cur.pages[idx+1]=c+(c&&/\S$/.test(c)?' ':'')+cur.pages[idx+1];
+  if(last&&flipToo){turnTo(idx+1,c.length,true)}
+  schedule();return true;
+}
+function onType(){
+  cur.pages[idx]=$('pg').value;
+  const n=cur.pages.join(' ').trim().split(/\s+/).filter(Boolean).length;$('wc').textContent=n+(n===1?' word':' words')+' in this entry';
+  fit(true);schedule();
+}
+function schedule(){clearTimeout(saveT);saveT=setTimeout(persist,500)}
+function persist(){
+  if(!cur||sharedMode)return;
+  const txt=cur.pages.join('').trim(),op=(prefs.opener||'').trim();
+  if(cur.draft){if(!txt||txt===op)return;cur.draft=false;entries.unshift(cur)}
+  if(user)FB.saveEntry(user.uid,cur).catch(e=>toast('Could not save online: '+(e.code||e.message)));
+  else save('entries',entries);
+}
+function turnTo(n,caret,instant){
+  if(busy)return;const el=$('pageEl'),dir=n>idx?'N':'P';
+  if(instant){ /* typing flow: switch at once so no letters are lost, then play the page-in animation */
+    flipSound();idx=n;renderBook();const ta=$('pg');ta.focus();ta.setSelectionRange(caret,caret);
+    el.classList.remove('flipN-in','flipP-in');void el.offsetWidth;el.classList.add(`flip${dir}-in`);
+    setTimeout(()=>el.classList.remove(`flip${dir}-in`),320);return;
+  }
+  busy=true;
+  flipSound();el.classList.add(`flip${dir}-out`);
+  setTimeout(()=>{
+    idx=n;renderBook();
+    el.classList.remove(`flip${dir}-out`);el.classList.add(`flip${dir}-in`);
+    const ta=$('pg');if(caret!=null){ta.focus();ta.setSelectionRange(caret,caret)}
+    setTimeout(()=>{el.classList.remove(`flip${dir}-in`);busy=false},320);
+  },280);
+}
+function turn(d){
+  if(busy)return;
+  if(d>0&&idx===cur.pages.length-1){
+    if(sharedMode)return;
+    if(!$('pg').value.trim()){toast('Write something on this page first');return}
+    cur.pages.push('');
+  }
+  const n=idx+d;if(n<0||n>=cur.pages.length)return;
+  turnTo(n,d>0?0:null);
+}
+(function swipe(){let x0=null;const b=document;
+  b.addEventListener('touchstart',e=>{x0=e.target.closest('#pageEl')?e.touches[0].clientX:null},{passive:true});
+  b.addEventListener('touchend',e=>{if(x0===null||view!=='book')return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>90)turn(dx<0?1:-1)},{passive:true});
+})();
+function saveClose(){
+  if(sharedMode){go('library');return}
+  cur.pages=cur.pages.filter((p,i)=>p.trim()||i===0);
+  persist();chime();toast('Saved');go('library');
+}
+window.addEventListener('pagehide',persist);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+
+/* mood chips on the book view */
+Object.entries(MOODS).forEach(([k,m])=>{
+  const b=document.createElement('button');b.dataset.k=k;b.textContent=m.e+' '+m.n;
+  b.onclick=()=>{prefs.mood=prefs.mood===k?null:k;savePrefs();if(cur){cur.mood=prefs.mood?m.e+' '+m.n:'';persist()}applyLook();
+    if(prefs.mood&&MOODS[prefs.mood].shake){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')}};
+  $('moods').appendChild(b);
+});
+
+/* ===== L. WRITING IDEAS ===== */
+const IDEAS=[
+ {t:'Gratitude',h:'Three things you are thankful for today.',st:'Three things I am grateful for today:\n1. ',ex:'1. My friend who made me laugh in class.\n2. Hot tea on a cold evening.\n3. Finally understanding loops in C.'},
+ {t:'Today in three words',h:'Describe your day in three words, then explain each.',st:'Today in three words: ',ex:'Busy, hopeful, tired.\nBusy because of lectures. Hopeful because I solved a problem. Tired because I slept late.'},
+ {t:'Letter to future me',h:'Write to yourself one year from now.',st:'Dear future me,\n',ex:'Dear future me,\nI hope you still practise coding every day. Remember how scared you were in the first semester, and how far you came.'},
+ {t:'Small wins',h:'Write down something you did well, even if tiny.',st:'A small win today: ',ex:'A small win today: I wrote my first program without looking at the answer.'},
+ {t:'Unsent letter',h:'Say what you could not say to someone.',st:'Dear ____,\nThere is something I never told you...\n',ex:'Dear ____,\nThank you for helping me when I did not ask. It meant more than I showed.'},
+ {t:'Dream and goals',h:'What do you want for the next few months?',st:'What I want in the next 3 months:\n- ',ex:'What I want in the next 3 months:\n- Finish a small C project\n- Build my diary website\n- Sleep before 12'}
+];
+$('ideaList').innerHTML=IDEAS.map((x,i)=>`<div class="idea"><b>${x.t}</b><div class="muted">${x.h}</div><div class="ex">${esc(x.ex)}</div><button class="ghost" style="padding:7px 14px" onclick="useIdea(${i})">Use this</button></div>`).join('');
+function openIdeas(){$('ideas').classList.add('open')}
+function closeIdeas(){$('ideas').classList.remove('open')}
+function useIdea(i){
+  const ta=$('pg'),v=ta.value;ta.value=(v.trim()?v.replace(/\s*$/,'\n\n'):'')+IDEAS[i].st;
+  closeIdeas();onType();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+}
+
+/* ===== M. PDF EXPORT (uses the print screen: choose "Save as PDF") ===== */
+function openExport(){$('xThis').classList.toggle('hidden',!(cur&&view==='book'));$('xmodal').classList.add('open')}
+function closeExport(){$('xmodal').classList.remove('open')}
+function exportPDF(scope){
+  if(cur)persist();
+  const list=scope==='this'&&cur?[cur]:entries.slice().sort((a,b)=>a.created-b.created);
+  const paper=prefs.paper==='glass'?'lined':prefs.paper;
+  if(!list.length){toast('Nothing to export yet');return}
+  $('printArea').innerHTML=list.map(e=>e.pages.map((t,i)=>`<div class="page pr-page" data-paper="${paper}"><div class="page-h"><span>${esc(e.date||'')}</span><span>Page ${i+1} of ${e.pages.length}</span></div><div class="pr-b">${esc(t)}</div></div>`).join('')).join('');
+  closeExport();setTimeout(()=>window.print(),250);
+}
+
+/* ===== M2. FEEDBACK FORM (Formspree) ===== */
+function openFb(){if(user){$('fbName').value=$('fbName').value||user.name;$('fbMail').value=$('fbMail').value||user.mail}$('fbmodal').classList.add('open')}
+function closeFb(){$('fbmodal').classList.remove('open')}
+function openPrivacy(){$('menu').classList.remove('open');$('privmodal').classList.add('open')}
+function closePrivacy(){$('privmodal').classList.remove('open')}
+function openDelete(){
+  if(!user){toast('Sign in first');return}
+  $('menu').classList.remove('open');
+  $('delErr').textContent='';$('delConfirm').value='';$('delPw').value='';
+  $('delPwWrap').classList.toggle('hidden',!(window.FB&&FB.hasPassword&&FB.hasPassword()));
+  $('delmodal').classList.add('open');
+}
+function closeDelete(){$('delmodal').classList.remove('open')}
+async function confirmDelete(){
+  const err=$('delErr');err.textContent='';
+  if($('delConfirm').value.trim().toUpperCase()!=='DELETE'){err.textContent='Type DELETE to confirm.';return}
+  if(!window.FB){err.textContent='Still loading. Try again in a moment.';return}
+  const btn=$('delBtn');btn.disabled=true;btn.textContent='Deleting...';
+  try{
+    await FB.deleteAccount($('delPw').value);
+    closeDelete();toast('Your account and entries are deleted');
+  }catch(e){
+    const c=e.code||'';
+    err.textContent=(c==='auth/wrong-password'||c==='auth/invalid-credential')?'Wrong password.':
+      c==='app/need-password'?'Enter your password to confirm.':
+      c==='auth/popup-closed-by-user'?'Google confirmation was closed. Try again.':
+      'Could not delete: '+(c||e.message);
+  }
+  btn.disabled=false;btn.textContent='Delete forever';
+}
+async function sendFb(e){
+  e.preventDefault();
+  const f=$('fbForm');if(f._gotcha&&f._gotcha.value)return;
+  let cat=$('fbCat').value;if(cat==='Others'){const o=$('fbOther').value.trim();if(!o){toast('Please tell what it is about');return}cat='Others: '+o}
+  const d=new FormData();
+  d.append('name',$('fbName').value.trim());d.append('email',$('fbMail').value.trim());d.append('category',cat);
+  d.append('message',$('fbMsg').value.trim());d.append('_subject','Dear Diary feedback: '+cat);d.append('source','Dear Diary app');
+  const b=$('fbSend');b.disabled=true;b.textContent='Sending...';
+  try{
+    const r=await fetch('https://formspree.io/f/mgaklykn',{method:'POST',body:d,headers:{Accept:'application/json'}});
+    if(r.ok){toast('Thank you! Your message was sent.');$('fbMsg').value='';$('fbOther').value='';closeFb()}
+    else toast('Could not send. Please try again.');
+  }catch(err){toast('No internet or blocked. Please try again.')}
+  b.disabled=false;b.textContent='Send';
+}
+
+/* ===== M3. OPEN A SHARED LINK (?e=ID) ===== */
+async function openShared(id){
+  try{
+    const e=await FB.getOne(id);if(!e)throw new Error('none');
+    sharedMode=true;cur=e;idx=0;go('book');renderBook();
+  }catch(err){toast('This entry is private or does not exist.')}
+}
+window.addEventListener('fb-ready',()=>{const id=new URLSearchParams(location.search).get('e');if(id)openShared(id)});
+
+/* ===== N. START ===== */
+buildControls($('setupControls'));buildControls($('drawerControls'));
+refreshUser();applyLook();
+</script>
+<script type="module">
+/* ===== FIREBASE: connects this page to your Google login and your database ===== */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,deleteUser,reauthenticateWithPopup,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,getDocs,deleteDoc,collection,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* your project's address card (public, not a secret) */
+const firebaseConfig = {
+  apiKey: "AIzaSyBpjYTRU3y8EzEKVCC9obfyPhagBdEOoj0",
+  authDomain: "digitaldairy2026.firebaseapp.com",
+  projectId: "digitaldairy2026",
+  storageBucket: "digitaldairy2026.firebasestorage.app",
+  messagingSenderId: "257701302467",
+  appId: "1:257701302467:web:093170c54385d156279276"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.FB = {
+  signIn: () => signInWithPopup(auth, new GoogleAuthProvider()),
+  signOut: () => signOut(auth),
+
+  /* EMAIL + PASSWORD. Firebase stores the password safely (hashed); this page never keeps it. */
+  /* After sign-up we send the verification mail and sign the person out again,
+     so they can only get in after they have clicked the link in the mail. */
+  signUpEmail: async (mail, pw) => {
+    const r = await createUserWithEmailAndPassword(auth, mail, pw);
+    try { await sendEmailVerification(r.user); } catch (e) {}
+    await signOut(auth);
+  },
+  signInEmail: async (mail, pw) => {
+    const r = await signInWithEmailAndPassword(auth, mail, pw);
+    if (!r.user.emailVerified) {
+      try { await sendEmailVerification(r.user); } catch (e) {}
+      await signOut(auth);
+      const err = new Error("email not verified"); err.code = "app/email-not-verified"; throw err;
+    }
+  },
+  resetPassword: (mail) => sendPasswordResetEmail(auth, mail),
+  hasPassword: () => !!auth.currentUser && auth.currentUser.providerData.some(p => p.providerId === "password"),
+
+  /* DELETE ACCOUNT: confirm identity again, delete all my entries, then delete the login itself. */
+  deleteAccount: async (pw) => {
+    const u = auth.currentUser;
+    if (!u) { const e = new Error("not signed in"); e.code = "app/not-signed-in"; throw e; }
+    if (u.providerData.some(p => p.providerId === "password")) {
+      if (!pw) { const e = new Error("password needed"); e.code = "app/need-password"; throw e; }
+      await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, pw));
+    } else {
+      await reauthenticateWithPopup(u, new GoogleAuthProvider());
+    }
+    const snap = await getDocs(query(collection(db, "entries"), where("ownerId", "==", u.uid)));
+    await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+    await deleteUser(u);
+  },
+
+
+  /* SAVE ONE ENTRY: puts one document into the "entries" collection.
+     The document id is the entry id. ownerId is who wrote it (the security rules check this). */
+  saveEntry: (uid, e) => setDoc(doc(db, "entries", String(e.id)), {
+    ownerId: uid,
+    date: e.date || "",
+    mood: e.mood || "",
+    vis: e.vis,
+    pages: e.pages,
+    created: e.created,
+    updated: serverTimestamp()
+  }),
+
+  deleteEntry: (id) => deleteDoc(doc(db, "entries", String(id))),
+
+  /* LOAD MY ENTRIES: asks only for documents where ownerId is me */
+  loadMine: async (uid) => {
+    const snap = await getDocs(query(collection(db, "entries"), where("ownerId", "==", uid)));
+    return snap.docs.map(d => { const x = d.data(); delete x.updated; return {...x, id: Number(d.id) || d.id}; });
+  },
+
+  /* GET ONE ENTRY by id (used for share links) */
+  getOne: async (id) => {
+    const s = await getDoc(doc(db, "entries", String(id)));
+    if (!s.exists()) return null;
+    const x = s.data(); delete x.updated; return {...x, id: Number(s.id) || s.id};
+  }
+};
+
+/* a person who signed up with email but has not verified yet is treated as signed out */
+const unverified = u => u && !u.emailVerified && u.providerData.some(p => p.providerId === "password");
+onAuthStateChanged(auth, u => window.onAuth && window.onAuth(unverified(u) ? null : u));
+window.dispatchEvent(new Event("fb-ready"));
+</script>
+</body>
+</html>
